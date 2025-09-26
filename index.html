@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interactive Quiz App🫧</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px;background-color: chartreuse;text-align: center; }
+    .question { font-size: 18px; margin-bottom: 10px; }
+    .options { margin-bottom: 15px; }
+    .option {
+      display: block;
+      padding: 8px;
+      border: 1px solid #390bb8;
+      margin: 5px 0;
+      cursor: pointer;
+      border-radius: 4px;
+      border-width: 12px;
+    }
+    .option.selected { background: #d0ebff; border-color: #339af0; }
+    #result { font-weight: bold; font-size: 20px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Quiz App🫧</h2>
+  <div id="quiz-container"></div>
+  <button id="submitBtn" style="background-color: rgb(100, 9, 186);color: rgb(197, 181, 181);font-size: xx-large;">Submit🫧</button>
+  <div id="result"></div>
+
+  <script>
+    const quizData = [
+      { q: "What is the capital of France?", options: ["Paris", "London", "Rome", "Berlin"], answer: 0 },
+      { q: "Which language runs in a browser?", options: ["Java", "C", "Python", "JavaScript"], answer: 3 },
+      { q: "What does HTML stand for?", options: ["Hyper Text Markup Language", "Hot Mail", "How To Make Lasagna", "Hyperlinks Text Making Language"], answer: 0 }
+    ];
+
+    const quizContainer = document.getElementById("quiz-container");
+    const submitBtn = document.getElementById("submitBtn");
+    const resultDiv = document.getElementById("result");
+
+    // Load progress
+    let currentQuestion = Number(sessionStorage.getItem("currentQuestion")) || 0;
+    let score = Number(localStorage.getItem("score")) || 0;
+
+    // Render current question
+    function renderQuestion() {
+      if (currentQuestion >= quizData.length) {
+        quizContainer.innerHTML = "";
+        submitBtn.style.display = "none";
+        resultDiv.textContent = `Quiz Completed! Your Score: ${score}/${quizData.length}`;
+        return;
+      }
+
+      const qData = quizData[currentQuestion];
+      quizContainer.innerHTML = `
+        <div class="question">${qData.q}</div>
+        <div class="options">
+          ${qData.options.map((opt, i) => `<div class="option" data-index="${i}">${opt}</div>`).join("")}
+        </div>
+      `;
+
+      // Add click event to options
+      document.querySelectorAll(".option").forEach(opt => {
+        opt.addEventListener("click", () => {
+          document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+          opt.classList.add("selected");
+        });
+      });
+    }
+
+    // Submit answer
+    submitBtn.addEventListener("click", () => {
+      const selected = document.querySelector(".option.selected");
+      if (!selected) {
+        alert("Please select an answer!");
+        return;
+      }
+
+      const selectedIndex = Number(selected.dataset.index);
+      if (selectedIndex === quizData[currentQuestion].answer) {
+        score++;
+        localStorage.setItem("score", score);
+      }
+
+      currentQuestion++;
+      sessionStorage.setItem("currentQuestion", currentQuestion);
+      renderQuestion();
+    });
+
+    // Init
+    renderQuestion();
+  </script>
+</body>
+</html>
